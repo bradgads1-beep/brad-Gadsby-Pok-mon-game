@@ -6,6 +6,10 @@ pygame.init()
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 400
 
+# pokemon hp
+wild_pokemon_hp = 100
+player_hp = 100
+
 # Create the game window
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Simple Maze Game")
@@ -18,6 +22,11 @@ GREEN = (0, 200, 0)
 BLACK = (0, 0, 0)
 BROWN = (137, 81, 42)
 
+fight_timer = 0
+player_turn = True
+battle_msg = "Your turn! Press 1 or click blue box"
+
+has_clicked = False
 # Set up the player
 player_x = 30
 player_y = 30
@@ -49,9 +58,40 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+        # Handle turn-based player inputs
+        if fight and player_turn:
+            attacked = False
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                has_clicked = True
+                x, y = pygame.mouse.get_pos()
+                print(x, y)
+                if 146 <= x <= 232 and 360 <= y <= 380:
+                    attacked = True
+
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_1:
+                attacked = True
+
+            if attacked:
+                wild_pokemon_hp -= 40
+                player_turn = False
+                fight_timer = 120  # 1 second delay before enemy attacks
+                battle_msg = "You attacked! Enemy's turn..."
+
     keys = pygame.key.get_pressed()
 
     if fight:
+        
+        
+        # Handle enemy turn after timer finishes
+        if not player_turn and wild_pokemon_hp > 0:
+            if fight_timer > 0:
+                fight_timer -= 1
+            else:
+                player_hp -= 20
+                player_turn = True
+                battle_msg = "Enemy attacked! Your turn (Press attack)"
+
         # Draw the fight screen
         screen.fill(WHITE)
         fightwalls = [
@@ -60,10 +100,29 @@ while running:
         ]
         for fw in fightwalls:
             pygame.draw.rect(screen, BLUE, fw)
-        #draw_text("A wild encounter! (Press SPACE to flee)", 50, 20)
+        draw_text("A wild encounter!", 50, 20)
+        draw_text(battle_msg, 50, 55)
+        draw_text("ATTACK",141,359)
+        draw_text("RUN",292,358)
+        
+        if wild_pokemon_hp <= 0:
+            fight = False
+            wild_pokemon_hp = 100
+            player_hp = 100
+            player_turn = True
 
-        #if keys[pygame.K_SPACE]:
-            #fight = False
+        if player_hp <= 0:
+            fight = False
+            wild_pokemon_hp = 100
+            player_hp = 100
+            player_turn = True
+            player_x = 30
+            player_y = 30
+
+        draw_text(f"Your HP: {player_hp}", 45, 265)
+        draw_text(f"Enemy HP: {wild_pokemon_hp}", 45, 300)
+        if keys[pygame.K_SPACE]:
+            fight = False
 
     else:
         if not won:
@@ -87,8 +146,11 @@ while running:
             # Check for random encounters in the green areas
             for wall in walls:
                 if player.colliderect(wall):
-                    if random.randint(1, 600) == 1: 
+                    if random.randint(1, 400) == 1:
                         fight = True
+                        player_turn = True
+                        fight_timer = 0
+                        battle_msg = "Your turn! Press attack"
 
         # Draw the background
         screen.fill(BROWN)
@@ -103,10 +165,6 @@ while running:
         # Display text in each corner
         draw_text("palet town", 10, 10)
         draw_text("route 2", 475, 360)
-
-        # Display the winning message
-        if won:
-            draw_text("YOU WIN!", 220, 180)
 
     # Update the display
     pygame.display.flip()

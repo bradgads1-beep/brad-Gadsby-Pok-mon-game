@@ -68,7 +68,10 @@ while running:
                 print(x, y)
                 if 146 <= x <= 232 and 360 <= y <= 380:
                     attacked = True
-
+                if 294 <= x <= 342 and 360 <= y <= 380:
+                    fight = False
+                    wild_pokemon_hp = 100
+                    player_hp = 100
             if event.type == pygame.KEYDOWN and event.key == pygame.K_1:
                 attacked = True
 

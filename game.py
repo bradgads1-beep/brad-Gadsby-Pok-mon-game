@@ -5,6 +5,8 @@ pygame.init()
 # Set screen resolution
 SCREEN_WIDTH = 600
 SCREEN_HEIGHT = 400
+pokemon_team = []
+wild_pokemon = "brimachu"
 
 # pokemon hp
 wild_pokemon_hp = 100
@@ -21,6 +23,7 @@ RED = (255, 0, 0)
 GREEN = (0, 200, 0)
 BLACK = (0, 0, 0)
 BROWN = (137, 81, 42)
+
 
 fight_timer = 0
 player_turn = True
@@ -72,20 +75,26 @@ while running:
                     fight = False
                     wild_pokemon_hp = 100
                     player_hp = 100
+                if 441 <= x <= 525 and 358 <= y <= 385:
+                    pokemon_team.append(wild_pokemon)
+                    
+                        
+                    fight = False
+                    wild_pokemon_hp = 100
+                    player_hp = 100
+                    player_turn = True
             if event.type == pygame.KEYDOWN and event.key == pygame.K_1:
                 attacked = True
 
             if attacked:
                 wild_pokemon_hp -= 40
                 player_turn = False
-                fight_timer = 120  # 1 second delay before enemy attacks
+                fight_timer = 120  # 2 second delay before enemy attacks
                 battle_msg = "You attacked! Enemy's turn..."
 
     keys = pygame.key.get_pressed()
 
     if fight:
-        
-        
         # Handle enemy turn after timer finishes
         if not player_turn and wild_pokemon_hp > 0:
             if fight_timer > 0:
@@ -103,11 +112,12 @@ while running:
         ]
         for fw in fightwalls:
             pygame.draw.rect(screen, BLUE, fw)
-        draw_text("A wild encounter!", 50, 20)
-        draw_text(battle_msg, 50, 55)
-        draw_text("ATTACK",141,359)
-        draw_text("RUN",292,358)
-        
+      #  draw_text(f"Wild {wild_pokemon}!", 50, 20)
+        draw_text(battle_msg, 50, 20)
+        draw_text("ATTACK", 141, 359)
+        draw_text("RUN", 292, 359)
+        draw_text("CATCH", 401, 358)
+
         if wild_pokemon_hp <= 0:
             fight = False
             wild_pokemon_hp = 100
@@ -123,10 +133,11 @@ while running:
             player_y = 30
 
         draw_text(f"Your HP: {player_hp}", 45, 265)
-        draw_text(f"Enemy HP: {wild_pokemon_hp}", 45, 300)
-        if keys[pygame.K_SPACE]:
-            fight = False
-
+        draw_text(f"{wild_pokemon} HP: {wild_pokemon_hp}", 45, 300)
+        
+        for i in pokemon_team:
+            pokmeon_team_string += i + " "
+        
     else:
         if not won:
             # Move player
@@ -150,10 +161,11 @@ while running:
             for wall in walls:
                 if player.colliderect(wall):
                     if random.randint(1, 400) == 1:
+                        wild_pokemon = random.choice(["brimachu", "brimander", "Brimsidueye", "brimtirtle"])
                         fight = True
                         player_turn = True
                         fight_timer = 0
-                        battle_msg = "Your turn! Press attack"
+                        battle_msg = f"Wild {wild_pokemon} appeared!"
 
         # Draw the background
         screen.fill(BROWN)
@@ -167,8 +179,10 @@ while running:
 
         # Display text in each corner
         draw_text("palet town", 10, 10)
+       # draw_text(f"Team: {', '.join(pokemon_team)}", 10, 40)
         draw_text("route 2", 475, 360)
-
+        if catch_timer >=0:
+        draw_text(f"Caught! Team: {pokmeon_team_string}", 40,50) = None
     # Update the display
     pygame.display.flip()
 

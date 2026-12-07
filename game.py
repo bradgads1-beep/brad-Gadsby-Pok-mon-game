@@ -277,7 +277,7 @@ while running:
             screen.blit(brimcidueye, (350, 80))
 
         elif wild_pokemon == "brimachu":
-            screen.blit(brimachu, (350, 80))
+            screen.blit(brimachu, (350, 80)) 
         else:
 
             pygame.draw.rect(screen, BLUE, (350, 100, 50, 50))
@@ -576,8 +576,7 @@ while running:
 
             # Professor head
             pygame.draw.circle(
-                screen, LIGHT_BROWN, (365, 122), 12
-            )
+                screen, LIGHT_BROWN, (365, 122), 12)
 
             # Talk to professor
             if player.colliderect(professor):
@@ -646,8 +645,7 @@ while running:
             draw_text(
                 f"Caught! Team: {', '.join(pokemon_team)}",
                 40,
-                50
-            )
+                50)
 
     # Update display
     pygame.display.flip()

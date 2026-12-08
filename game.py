@@ -60,6 +60,10 @@ bedroom_background = pygame.transform.scale(bedroom_background, (600, 400))
 lab_background = pygame.image.load("Screenshot_6-12-2026_144413_images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com.jpeg").convert()
 lab_background = pygame.transform.scale(lab_background, (600, 400))
 
+# Town background (replace "town_map.png" with your actual filename)
+town_background = pygame.image.load("4ED87885-C800-4980-9ABE-362E895ECC9D_4_5005_c.jpeg").convert()
+town_background = pygame.transform.scale(town_background, (600, 400))
+
 # Smaller Pokemon images for the lab desk
 lab_water = pygame.transform.scale(brimturtle, (34, 34))
 lab_fire = pygame.transform.scale(brimander, (34, 34))
@@ -186,7 +190,7 @@ while running:
 
                     professor_msg = f"You chose {starter_pokemon}!"
 
-        # ---------------- BATTLE INPUTS ----------------
+        # BATTLE INPUTS 
 
         if fight and player_turn and animation_finished:
 
@@ -242,7 +246,7 @@ while running:
 
     keys = pygame.key.get_pressed()
 
-    # ---------------- BATTLE ----------------
+    # BATTLE 
 
     if fight:
 
@@ -295,7 +299,7 @@ while running:
 
             screen.blit(brimcidueye, (150, 170))
 
-        # ---------------- TRAINER ANIMATION ----------------
+        # TRAINER ANIMATION 
 
         if not animation_finished:
 
@@ -463,54 +467,60 @@ while running:
         # PALET TOWN 
 
         elif area == "town":
+            
+            player_size = 9
+            screen.blit(town_background, (0, 0))
+            
 
-            screen.fill((120, 200, 100))
+            # Town buildings (solid walls so player can't walk through them)
+            house1 = pygame.Rect(120, 72, 102, 48)    # Top-left red house
+            house2 = pygame.Rect(342, 72, 102, 48)    # Top-right blue house
+            lab_building = pygame.Rect(282, 132, 198, 64) # Large brown lab building
 
-            # Road
-            pygame.draw.rect(screen, GRAY, (0, 200, 600, 100))
+            # Outside doors (triggers to enter buildings)
+            house1_door = pygame.Rect(142, 112, 22, 12)   # Red house door
+            house2_door = pygame.Rect(364, 112, 22, 12)   # Blue house door
+            lab_door_outside = pygame.Rect(350, 188, 22, 12) # Lab door
 
-            # Sidewalks
-            pygame.draw.rect(screen, (210, 210, 210), (0, 185, 600, 15))
-            pygame.draw.rect(screen, (210, 210, 210), (0, 300, 600, 15))
+            # Signs
+            town_sign = pygame.Rect(210, 10, 100, 30)      # Wooden sign bottom-left
+            flower_sign = pygame.Rect(102, 180, 22, 16)   # Small gray sign by flowers
 
-            # Road markings
-            for x in range(0, SCREEN_WIDTH, 80):
+            # Water, trees, and fence boundaries (optional solid walls)
+            town_walls = [
+                house1,
+                house2,
+                lab_building,
+                pygame.Rect(0, 0, 600, 35),       # Top tree line
+                pygame.Rect(0, 0, 55, 400),       # Left tree line
+                pygame.Rect(545, 0, 55, 400),     # Right tree line
+                pygame.Rect(0, 260, 165, 140),    # Bottom-left water
+                pygame.Rect(245, 260, 355, 140),  # Bottom-right water & island
+                pygame.Rect(245, 198, 225, 12),   # White fence below lab
+            ]
 
-                pygame.draw.rect(screen, YELLOW, (x, 245, 40, 5))
+            
+            screen.blit(town_background, (0, 0))
 
-            # House 1
-            pygame.draw.rect(screen, (240, 220, 170), house1)
+            # Check door transitions
+            player_rect = pygame.Rect(player_x, player_y, player_size, player_size)
 
-            pygame.draw.polygon(
-                screen, RED,
-                [(90, 70), (160, 20), (230, 70)]
-            )
+            if player_rect.colliderect(house1_door):
+                area = "bedroom"
+                player_x, player_y = 480, 170  # Spawn near bedroom stairs
 
-            pygame.draw.rect(screen, BROWN, house1_door)
-            pygame.draw.rect(screen, BLUE, (110, 90, 25, 25))
-            pygame.draw.rect(screen, BLUE, (185, 90, 25, 25))
+            elif player_rect.colliderect(lab_door_outside):
+                area = "lab"
+                player_x, player_y = 300, 340  # Spawn near lab exit
 
-            draw_text("HOME", 125, 45, WHITE)
 
-            # House 2
-            pygame.draw.rect(screen, (230, 230, 240), house2)
-
-            pygame.draw.polygon(
-                screen, DARK_GREEN,
-                [(340, 70), (410, 20), (480, 70)]
-            )
-
-            pygame.draw.rect(screen, BROWN, house2_door)
-            pygame.draw.rect(screen, BLUE, (360, 90, 25, 25))
-            pygame.draw.rect(screen, BLUE, (435, 90, 25, 25))
-
-            draw_text("LAB", 385, 45, WHITE)
+            draw_text("LAB", 370, 55, BLACK)
 
             # Route sign
             pygame.draw.rect(screen, WHITE, town_sign)
             pygame.draw.rect(screen, BLACK, town_sign, 2)
 
-            draw_text("route 1", 15, 335, BLACK)
+            draw_text("palet town", 15, 335, WHITE)
 
             # Enter bedroom
             if player.colliderect(house1_door):
@@ -525,7 +535,7 @@ while running:
             elif player.colliderect(house2_door):
 
                 area = "lab"
-
+                player_size = 25
                 player_x = 300
                 player_y = 335
 
@@ -537,15 +547,15 @@ while running:
                 if starter_chosen:
 
                     area = "route"
-
+                    player_size = 25
                     player_x = 520
-                    player_y = 50
+                    player_y = 90
 
                 else:
 
                     draw_text("Get your starter first!", 150, 315)
 
-            draw_text("Palet Town", 220, 10)
+            draw_text("route 1", 220, 10)
 
         # ---------------- POKEMON LAB ----------------
 
@@ -575,8 +585,7 @@ while running:
             )
 
             # Professor head
-            pygame.draw.circle(
-                screen, LIGHT_BROWN, (365, 122), 12)
+            pygame.draw.circle(screen, LIGHT_BROWN, (365, 122), 12)
 
             # Talk to professor
             if player.colliderect(professor):

@@ -480,7 +480,7 @@ while running:
             # Outside doors (triggers to enter buildings)
             house1_door = pygame.Rect(142, 112, 22, 12)   # Red house door
             house2_door = pygame.Rect(364, 112, 22, 12)   # Blue house door
-            lab_door_outside = pygame.Rect(350, 188, 22, 12) # Lab door
+           # lab_door_outside = pygame.Rect(350, 188, 22, 12) # Lab door
 
             # Signs
             town_sign = pygame.Rect(210, 10, 100, 30)      # Wooden sign bottom-left
@@ -509,9 +509,9 @@ while running:
                 area = "bedroom"
                 player_x, player_y = 480, 170  # Spawn near bedroom stairs
 
-            elif player_rect.colliderect(lab_door_outside):
-                area = "lab"
-                player_x, player_y = 300, 340  # Spawn near lab exit
+           # elif player_rect.colliderect(lab_door_outside):
+             #   area = "lab"
+                #player_x, player_y = 300, 340  # Spawn near lab exit
 
 
             draw_text("LAB", 370, 55, BLACK)

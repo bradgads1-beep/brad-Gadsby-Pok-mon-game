@@ -64,6 +64,9 @@ lab_background = pygame.transform.scale(lab_background, (600, 400))
 town_background = pygame.image.load("4ED87885-C800-4980-9ABE-362E895ECC9D_4_5005_c.jpeg").convert()
 town_background = pygame.transform.scale(town_background, (600, 400))
 
+route_one_background = pygame.image.load("4ED79C3E-5341-4C92-89D6-4CE47DFD632F.jpeg").convert()
+route_one_background = pygame.transform.scale(route_one_background, (600, 400))
+
 # Smaller Pokemon images for the lab desk
 lab_water = pygame.transform.scale(brimturtle, (34, 34))
 lab_fire = pygame.transform.scale(brimander, (34, 34))
@@ -408,18 +411,15 @@ while running:
                 area = "town"
 
                 player_x = 148
-                player_y = 180
+                player_y = 145
 
         # ---------------- ROUTE 1 ----------------
 
         elif area == "route":
 
-            screen.fill(BROWN)
+            screen.blit(route_one_background, (0, 0))
 
-            # Grass patches
-            for wall in walls:
-
-                pygame.draw.rect(screen, GREEN, wall)
+            
 
             # Town sign
             pygame.draw.rect(screen, WHITE, route_sign)
@@ -442,7 +442,7 @@ while running:
 
                     if player.colliderect(wall):
 
-                        if random.randint(1, 400) == 1:
+                        if random.randint(1, 500) == 1:
 
                             wild_pokemon = random.choice([
                                 "brimachu",
@@ -461,8 +461,10 @@ while running:
                             animation_timer = 0
                             trainer_x = 120
                             animation_finished = False
-
+                
             draw_text("Route 1", 10, 10)
+            
+            
 
         # PALET TOWN 
 
@@ -530,7 +532,8 @@ while running:
                 # Spawn beside the stairs
                 player_x = 500
                 player_y = 200
-
+                player_size = 25
+                
             # Enter lab
             elif player.colliderect(house2_door):
 
@@ -547,7 +550,7 @@ while running:
                 if starter_chosen:
 
                     area = "route"
-                    player_size = 25
+                    player_size = 9
                     player_x = 520
                     player_y = 90
 

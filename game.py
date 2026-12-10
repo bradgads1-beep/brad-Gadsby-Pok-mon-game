@@ -11,7 +11,9 @@ wild_pokemon = "brimachu"
 
 # Pokemon HP
 wild_pokemon_hp = 100
+wild_pokemon_max_hp = 100
 player_hp = 100
+player_max_hp = 100
 
 # Game window
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -29,6 +31,7 @@ DARK_GREEN = (0, 100, 0)
 YELLOW = (255, 220, 80)
 LIGHT_BROWN = (210, 180, 140)
 LIGHT_BLUE = (150, 200, 255)
+PURPLE = (130, 70, 180)
 
 # Trainer animation images
 trainer1 = pygame.image.load("image1.jpeg").convert()
@@ -46,11 +49,13 @@ brimturtle = pygame.image.load("brimturtle.jpg").convert()
 brimander = pygame.image.load("brimander.jpg").convert()
 brimcidueye = pygame.image.load("brimcidueye.jpg").convert()
 brimachu = pygame.image.load("A899EE08-313D-49BD-B107-42B4DACF130E_4_5005_c.jpeg").convert()
+brimgar = pygame.image.load("F32EC198-FB63-4F79-B84D-C6CAB1475D62_4_5005_c.jpeg").convert()
 
 brimturtle = pygame.transform.scale(brimturtle, (80, 80))
 brimander = pygame.transform.scale(brimander, (80, 80))
 brimcidueye = pygame.transform.scale(brimcidueye, (80, 80))
 brimachu = pygame.transform.scale(brimachu, (80, 80))
+brimgar = pygame.transform.scale(brimgar, (100, 100))
 
 # Bedroom background
 bedroom_background = pygame.image.load("Screenshot_6-12-2026_151749_i.pinimg.com.jpeg").convert()
@@ -85,6 +90,13 @@ grass_starter = pygame.Rect(282, 170, 34, 34)
 
 # Professor collision rectangle
 professor = pygame.Rect(350, 110, 30, 57)
+
+# Route 1 trainer block
+route_trainer = pygame.Rect(40, 190, 24, 24)
+trainer_team = [("brimachu", 100), ("brimgar", 140)]
+trainer_pokemon_index = 0
+trainer_battle = False
+trainer_defeated = False
 
 # Trainer animation variables
 animation_timer = 0
@@ -193,7 +205,7 @@ while running:
 
                     professor_msg = f"You chose {starter_pokemon}!"
 
-        # BATTLE INPUTS 
+        # BATTLE INPUTS
 
         if fight and player_turn and animation_finished:
 
@@ -217,21 +229,27 @@ while running:
                 # Run
                 if 292 <= x <= 350 and 355 <= y <= 385:
 
-                    fight = False
-                    wild_pokemon_hp = 100
-                    player_hp = 100
+                    if trainer_battle:
+                        battle_msg = "Can't run from a trainer!"
+                    else:
+                        fight = False
+                        wild_pokemon_hp = wild_pokemon_max_hp
+                        player_hp = player_max_hp
 
                 # Catch
                 if 401 <= x <= 525 and 355 <= y <= 385:
 
-                    pokemon_team.append(wild_pokemon)
+                    if trainer_battle:
+                        battle_msg = "Can't catch trainer Pokemon!"
+                    else:
+                        pokemon_team.append(wild_pokemon)
 
-                    catch_timer = 300
+                        catch_timer = 300
 
-                    fight = False
-                    wild_pokemon_hp = 100
-                    player_hp = 100
-                    player_turn = True
+                        fight = False
+                        wild_pokemon_hp = wild_pokemon_max_hp
+                        player_hp = player_max_hp
+                        player_turn = True
 
             if event.type == pygame.KEYDOWN:
 
@@ -240,7 +258,7 @@ while running:
 
             if attacked:
 
-                wild_pokemon_hp -= 40
+                wild_pokemon_hp = max(0, wild_pokemon_hp - 40)
 
                 player_turn = False
                 fight_timer = 120
@@ -249,7 +267,7 @@ while running:
 
     keys = pygame.key.get_pressed()
 
-    # BATTLE 
+    # BATTLE
 
     if fight:
 
@@ -262,7 +280,7 @@ while running:
 
             else:
 
-                player_hp -= 20
+                player_hp = max(0, player_hp - 20)
                 player_turn = True
 
                 battle_msg = "Enemy attacked! Your turn"
@@ -270,7 +288,7 @@ while running:
         # Battle background
         screen.fill(WHITE)
 
-        # Wild Pokemon images
+        # Wild / Trainer Pokemon images
         if wild_pokemon == "brimturtle":
 
             screen.blit(brimturtle, (350, 80))
@@ -284,7 +302,11 @@ while running:
             screen.blit(brimcidueye, (350, 80))
 
         elif wild_pokemon == "brimachu":
-            screen.blit(brimachu, (350, 80)) 
+            screen.blit(brimachu, (350, 80))
+
+        elif wild_pokemon == "brimgar":
+            screen.blit(brimgar, (340, 70))
+
         else:
 
             pygame.draw.rect(screen, BLUE, (350, 100, 50, 50))
@@ -302,7 +324,7 @@ while running:
 
             screen.blit(brimcidueye, (150, 170))
 
-        # TRAINER ANIMATION 
+        # TRAINER ANIMATION
 
         if not animation_finished:
 
@@ -344,28 +366,61 @@ while running:
             draw_text("RUN", 292, 359)
             draw_text("CATCH", 401, 358)
 
-        # Wild Pokemon fainted
+        # Enemy Pokemon fainted
         if wild_pokemon_hp <= 0:
 
-            fight = False
-            wild_pokemon_hp = 100
-            player_hp = 100
-            player_turn = True
+            if trainer_battle and trainer_pokemon_index + 1 < len(trainer_team):
+
+                trainer_pokemon_index += 1
+                wild_pokemon, wild_pokemon_max_hp = trainer_team[trainer_pokemon_index]
+                wild_pokemon_hp = wild_pokemon_max_hp
+                player_turn = True
+                fight_timer = 0
+                battle_msg = f"Trainer sent out {wild_pokemon}!"
+
+            else:
+
+                if trainer_battle:
+                    trainer_defeated = True
+
+                fight = False
+                trainer_battle = False
+                wild_pokemon_hp = wild_pokemon_max_hp
+                player_hp = player_max_hp
+                player_turn = True
 
         # Player Pokemon fainted
         if player_hp <= 0:
 
             fight = False
-            wild_pokemon_hp = 100
-            player_hp = 100
+            trainer_battle = False
+            wild_pokemon_hp = wild_pokemon_max_hp
+            player_hp = player_max_hp
             player_turn = True
 
             player_x = 30
             player_y = 30
 
-        # Pokemon HP
-        draw_text(f"Your HP: {player_hp}", 45, 265)
-        draw_text(f"{wild_pokemon} HP: {wild_pokemon_hp}", 45, 300)
+        # Health bars
+        player_ratio = max(0, min(player_hp / player_max_hp, 1))
+        enemy_ratio = max(0, min(wild_pokemon_hp / wild_pokemon_max_hp, 1))
+
+        player_bar_color = GREEN if player_ratio > 0.5 else (YELLOW if player_ratio > 0.2 else RED)
+        enemy_bar_color = GREEN if enemy_ratio > 0.5 else (YELLOW if enemy_ratio > 0.2 else RED)
+
+        # Player HP bar
+        pygame.draw.rect(screen, GRAY, (45, 245, 160, 16))
+        pygame.draw.rect(screen, player_bar_color, (45, 245, int(160 * player_ratio), 16))
+        pygame.draw.rect(screen, BLACK, (45, 245, 160, 16), 2)
+
+        # Enemy HP bar
+        pygame.draw.rect(screen, GRAY, (330, 185, 160, 16))
+        pygame.draw.rect(screen, enemy_bar_color, (330, 185, int(160 * enemy_ratio), 16))
+        pygame.draw.rect(screen, BLACK, (330, 185, 160, 16), 2)
+
+        # Pokemon HP text
+        draw_text(f"Your HP: {player_hp}/{player_max_hp}", 45, 265)
+        draw_text(f"{wild_pokemon} HP: {wild_pokemon_hp}/{wild_pokemon_max_hp}", 330, 205)
 
     # ---------------- WORLD ----------------
 
@@ -419,16 +474,38 @@ while running:
 
             screen.blit(route_one_background, (0, 0))
 
-            
-
             # Town sign
             pygame.draw.rect(screen, WHITE, route_sign)
             pygame.draw.rect(screen, BLACK, route_sign, 2)
 
             draw_text("TOWN", 510, 17, BLACK)
 
+            # Trainer block at the end of Route 1
+            pygame.draw.rect(screen, PURPLE, route_trainer)
+            pygame.draw.rect(screen, BLACK, route_trainer, 2)
+
+            if player.colliderect(route_trainer):
+
+                player_x = max(0, min(player_x, SCREEN_WIDTH - player_size))
+
+                if starter_chosen and not trainer_defeated:
+
+                    trainer_battle = True
+                    trainer_pokemon_index = 0
+                    wild_pokemon, wild_pokemon_max_hp = trainer_team[0]
+                    wild_pokemon_hp = wild_pokemon_max_hp
+                    player_hp = player_max_hp
+                    fight = True
+                    player_turn = True
+                    fight_timer = 0
+                    battle_msg = f"Brim Bronze Grunt sent out {wild_pokemon}!"
+
+                    animation_timer = 0
+                    trainer_x = 120
+                    animation_finished = False
+
             # Enter town
-            if player.colliderect(route_sign):
+            elif player.colliderect(route_sign):
 
                 area = "town"
 
@@ -443,6 +520,11 @@ while running:
                     if player.colliderect(wall):
 
                         if random.randint(1, 500) == 1:
+
+                            trainer_battle = False
+                            wild_pokemon_max_hp = 100
+                            wild_pokemon_hp = 100
+                            player_hp = player_max_hp
 
                             wild_pokemon = random.choice([
                                 "brimachu",
@@ -461,18 +543,15 @@ while running:
                             animation_timer = 0
                             trainer_x = 120
                             animation_finished = False
-                
-            draw_text("Route 1", 10, 10)
-            
-            
 
-        # PALET TOWN 
+            draw_text("Route 1", 10, 10)
+
+        # PALET TOWN
 
         elif area == "town":
-            
+
             player_size = 9
             screen.blit(town_background, (0, 0))
-            
 
             # Town buildings (solid walls so player can't walk through them)
             house1 = pygame.Rect(120, 72, 102, 48)    # Top-left red house
@@ -501,7 +580,6 @@ while running:
                 pygame.Rect(245, 198, 225, 12),   # White fence below lab
             ]
 
-            
             screen.blit(town_background, (0, 0))
 
             # Check door transitions
@@ -514,7 +592,6 @@ while running:
            # elif player_rect.colliderect(lab_door_outside):
              #   area = "lab"
                 #player_x, player_y = 300, 340  # Spawn near lab exit
-
 
             draw_text("LAB", 370, 55, BLACK)
 
@@ -533,7 +610,7 @@ while running:
                 player_x = 500
                 player_y = 200
                 player_size = 25
-                
+
             # Enter lab
             elif player.colliderect(house2_door):
 

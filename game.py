@@ -681,12 +681,12 @@ while running:
 
         elif area == "town2":
             screen.blit(town2_background, (0, 0))
-            draw_text("Brimilton", 10, 10, BLACK)
+            draw_text("Brimilton", 10, 50, WHITE)
             draw_text("Cave", 10, 140, WHITE)
 
             if player.colliderect(town2_exit):
                 area = "cave"
-                player_x, player_y = 560, 195
+                player_x, player_y = 480, 195
 
         # PALET TOWN 
 
@@ -769,7 +769,7 @@ while running:
 
                 else:
 
-                    draw_text("Get your starter first!", 150, 315)
+                    draw_text("Get your starter first!", 150, 315,RED)
 
             draw_text("route 1", 220, 10)
 
@@ -850,7 +850,7 @@ while running:
                 area = "town"
 
                 player_x = 398
-                player_y = 180
+                player_y = 130
 
                 choosing_starter = False
                 professor_msg = ""

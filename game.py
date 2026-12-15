@@ -30,6 +30,9 @@ cave_guard = pygame.Rect(168, 110, 25, 33)
 cave_back = pygame.Rect(90, 170, 20, 60)
 cave_exit = pygame.Rect(505, 170, 20, 60)
 town2_exit = pygame.Rect(0, 170, 20, 60)
+secret_door = pygame.Rect(390, 325, 20, 20)       # Bottom house door in town 2
+secret_entrance = pygame.Rect(100, 340, 20, 20)
+secret_exit = pygame.Rect(270, 355, 60, 35)       # Exit back to town 2
 world_msg = ""
 world_timer = 0
 wild_pokemon = "brimachu"
@@ -106,6 +109,8 @@ brimkip = pygame.transform.scale(brimkip, (80, 80))
 brimshrew = pygame.image.load("brimshrew.jpeg").convert()
 brimshrew = pygame.transform.scale(brimshrew, (80, 80))
 
+secret_photo = pygame.image.load("C65C799F-9DF6-4E0E-A56D-C577CFCFA729.jpeg").convert()
+secret_photo = pygame.transform.scale(secret_photo, (120, 120))
 # Smaller Pokemon images for the lab desk
 lab_water = pygame.transform.scale(brimturtle, (34, 34))
 lab_fire = pygame.transform.scale(brimander, (34, 34))
@@ -558,8 +563,6 @@ while running:
 
             screen.blit(route_one_background, (0, 0))
 
-            
-
             # Town sign
             pygame.draw.rect(screen, WHITE, route_sign)
             pygame.draw.rect(screen, BLACK, route_sign, 2)
@@ -639,10 +642,8 @@ while running:
                             trainer_x = 120
                             animation_finished = False
                             break
-                
+
             draw_text("Route 1", 10, 10)
-            
-            
 
         # ---------------- CAVE ----------------
 
@@ -684,17 +685,44 @@ while running:
             draw_text("Brimilton", 10, 50, WHITE)
             draw_text("Cave", 10, 140, WHITE)
 
+            # Bottom house door trigger (adjust x, y, w, h to match your town2.png door)
             if player.colliderect(town2_exit):
                 area = "cave"
                 player_x, player_y = 480, 195
 
-        # PALET TOWN 
+            elif player.colliderect(secret_door) or player.colliderect(secret_entrance):
+                area = "secret"
+                player_size = 25
+                player_x, player_y = 287, 315
+
+        # ---------------- SECRET ----------------
+
+        elif area == "secret":
+            player_size = 25
+            screen.fill(WHITE)
+
+            # Center the 120x120 secret photo on the 600x400 screen
+            photo_x = (SCREEN_WIDTH - 120) // 2
+            photo_y = 50
+            screen.blit(secret_photo, (photo_x, photo_y))
+
+            draw_text("⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌?⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏", 0, 20)
+            draw_text("⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌?⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏", 0, 250)
+            # Visible exit back to town 2
+            draw_text("EXIT", secret_exit.x + 5, secret_exit.y + 5, BLACK)
+
+            if player.colliderect(secret_exit) or keys[pygame.K_ESCAPE]:
+                area = "town2"
+                player_size = 9
+                player_x = 400
+                player_y = 370
+
+        # ---------------- PALET TOWN ----------------
 
         elif area == "town":
-            
+
             player_size = 9
             screen.blit(town_background, (0, 0))
-            
 
             # Town buildings (solid walls so player can't walk through them)
             house1 = pygame.Rect(120, 72, 102, 48)    # Top-left red house
@@ -704,7 +732,6 @@ while running:
             # Outside doors (triggers to enter buildings)
             house1_door = pygame.Rect(142, 112, 22, 12)   # Red house door
             house2_door = pygame.Rect(364, 112, 22, 12)   # Blue house door
-           # lab_door_outside = pygame.Rect(350, 188, 22, 12) # Lab door
 
             # Signs
             town_sign = pygame.Rect(210, 10, 100, 30)      # Wooden sign bottom-left
@@ -723,7 +750,6 @@ while running:
                 pygame.Rect(245, 198, 225, 12),   # White fence below lab
             ]
 
-            
             screen.blit(town_background, (0, 0))
 
             # Check door transitions
@@ -746,7 +772,7 @@ while running:
                 player_x = 500
                 player_y = 200
                 player_size = 25
-                
+
             # Enter lab
             elif player.colliderect(house2_door):
 
@@ -769,7 +795,7 @@ while running:
 
                 else:
 
-                    draw_text("Get your starter first!", 150, 315,RED)
+                    draw_text("Get your starter first!", 150, 315, RED)
 
             draw_text("route 1", 220, 10)
 

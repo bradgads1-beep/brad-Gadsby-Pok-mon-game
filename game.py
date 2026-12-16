@@ -31,11 +31,51 @@ cave_back = pygame.Rect(90, 170, 20, 60)
 cave_exit = pygame.Rect(505, 170, 20, 60)
 town2_exit = pygame.Rect(0, 170, 20, 60)
 secret_door = pygame.Rect(390, 325, 20, 20)       # Bottom house door in town 2
-secret_entrance = pygame.Rect(100, 340, 20, 20)
+secret_entrance = pygame.Rect(215, 250, 25, 25)  # Lever house entrance in town 2
+lever_word = ""
+lever_message = False
+lever_house = False
+brimmingno_unlocked = False
+brimmingno_claimed = False
 secret_exit = pygame.Rect(270, 355, 60, 35)       # Exit back to town 2
 world_msg = ""
 world_timer = 0
 wild_pokemon = "brimachu"
+
+LOCATIONS = {
+    "bedroom": ("bedroom", 440, 310, 25),
+    "town": ("town", 200, 160, 9),
+    "pallet town": ("town", 200, 160, 9),
+    "lab": ("lab", 300, 335, 25),
+    "route": ("route", 520, 90, 9),
+    "route 1": ("route", 520, 90, 9),
+    "cave": ("cave", 150, 195, 25),
+    "town2": ("town2", 200, 200, 9),
+    "brimilton": ("town2", 200, 200, 9),
+    "secret": ("secret", 270, 300, 25),
+    "lever": ("secret", 270, 300, 25),
+}
+
+
+def teleport_to(name):
+    global area, player_x, player_y, player_size, lever_house, lever_message, lever_word, world_msg, world_timer
+    key = name.strip().lower()
+    if key not in LOCATIONS:
+        world_msg = f"Unknown place: {name}"
+        world_timer = 180
+        return
+
+    new_area, x, y, size = LOCATIONS[key]
+    area = new_area
+    player_x = x
+    player_y = y
+    player_size = size
+    lever_house = key == "lever"
+    lever_message = False
+    lever_word = ""
+    world_msg = f"Teleported to {key}!"
+    world_timer = 180
+
 
 # Pokemon HP
 wild_pokemon_hp = 100
@@ -111,6 +151,10 @@ brimshrew = pygame.transform.scale(brimshrew, (80, 80))
 
 secret_photo = pygame.image.load("C65C799F-9DF6-4E0E-A56D-C577CFCFA729.jpeg").convert()
 secret_photo = pygame.transform.scale(secret_photo, (120, 120))
+brimmingno = pygame.transform.scale(secret_photo, (80, 80))
+lever_background = pygame.image.load("lever.jpeg").convert()
+lever_background = pygame.transform.scale(lever_background, (600, 400))
+
 # Smaller Pokemon images for the lab desk
 lab_water = pygame.transform.scale(brimturtle, (34, 34))
 lab_fire = pygame.transform.scale(brimander, (34, 34))
@@ -153,6 +197,7 @@ speed = 1.5
 # Start inside bedroom
 area = "bedroom"
 
+
 # Text function
 def draw_text(text, x, y, color=BLACK):
     font = pygame.font.SysFont(None, 36)
@@ -190,6 +235,8 @@ clock = pygame.time.Clock()
 running = True
 won = False
 fight = False
+teleport_mode = False
+teleport_input = ""
 
 # ---------------- MAIN GAME LOOP ----------------
 
@@ -206,6 +253,40 @@ while running:
 
         if event.type == pygame.QUIT:
             running = False
+
+        # Teleport text box input
+        if not fight and event.type == pygame.KEYDOWN:
+            if teleport_mode:
+                if event.key == pygame.K_RETURN:
+                    teleport_to(teleport_input)
+                    teleport_input = ""
+                    teleport_mode = False
+                elif event.key == pygame.K_ESCAPE:
+                    teleport_input = ""
+                    teleport_mode = False
+                elif event.key == pygame.K_BACKSPACE:
+                    teleport_input = teleport_input[:-1]
+                elif event.unicode and event.unicode.isprintable():
+                    teleport_input += event.unicode
+                continue
+            elif event.key == pygame.K_t:
+                teleport_mode = True
+                teleport_input = ""
+                continue
+
+        # Secret lever word
+        if area == "secret" and lever_house and event.type == pygame.KEYDOWN:
+            if lever_message:
+                if event.key == pygame.K_SPACE:
+                    lever_message = False
+                    lever_word = ""
+            elif event.unicode and event.unicode.isalpha():
+                lever_word += event.unicode.lower()
+                lever_word = lever_word[-5:]
+                if lever_word == "lever":
+                    brimmingno_unlocked = True
+                    lever_message = True
+                    lever_word = ""
 
         # ---------------- STARTER SELECTION ----------------
 
@@ -449,6 +530,8 @@ while running:
                 screen.blit(brimkip, (150, 170 + player_faint + player_slide))
             elif pokemon_team[active_pokemon] == "brimshrew":
                 screen.blit(brimshrew, (150, 170 + player_faint + player_slide))
+            elif pokemon_team[active_pokemon] == "brimmingno":
+                screen.blit(brimmingno, (150, 170 + player_faint + player_slide))
 
         pygame.draw.rect(screen, WHITE, (150, 250, 80, 80))
 
@@ -516,7 +599,7 @@ while running:
     else:
 
         # Move player
-        if not won:
+        if not won and not teleport_mode and not (area == "secret" and lever_house and lever_message):
 
             if keys[pygame.K_LEFT]:
                 player_x -= speed
@@ -691,31 +774,55 @@ while running:
                 player_x, player_y = 480, 195
 
             elif player.colliderect(secret_door) or player.colliderect(secret_entrance):
+                lever_house = player.colliderect(secret_entrance)
+                lever_word = ""
+                lever_message = False
                 area = "secret"
                 player_size = 25
-                player_x, player_y = 287, 315
+                player_x, player_y = 225, 250
 
         # ---------------- SECRET ----------------
 
         elif area == "secret":
             player_size = 25
-            screen.fill(WHITE)
+            if lever_house:
+                screen.blit(lever_background, (0, 0))
+            else:
+                screen.fill(WHITE)
 
-            # Center the 120x120 secret photo on the 600x400 screen
-            photo_x = (SCREEN_WIDTH - 120) // 2
-            photo_y = 50
-            screen.blit(secret_photo, (photo_x, photo_y))
+                # Center the 120x120 secret photo on the 600x400 screen
+                photo_x = (SCREEN_WIDTH - 120) // 2
+                photo_y = 50
+                if not brimmingno_claimed:
+                    screen.blit(secret_photo, (photo_x, photo_y))
 
-            draw_text("⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌?⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏", 0, 20)
-            draw_text("⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌?⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏", 0, 250)
+                # Claim Brimmingno after activating the lever
+                if brimmingno_unlocked and not brimmingno_claimed:
+                    if player.colliderect(pygame.Rect(photo_x, photo_y, 120, 120)):
+                        pokemon_team.append("brimmingno")
+                        team_hp.append(100)
+                        team_count += 1
+                        brimmingno_claimed = True
+                        world_msg = "Brimmingno joined your team!"
+                        world_timer = 240
+
+                draw_text("⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌?⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏", 0, 20)
+                draw_text("⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌?⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌@⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌@⌌⌏⌌?⌌⌏⌌!⌌⌏⌌?⌌⌏⌌@⌌⌏", 0, 250)
             # Visible exit back to town 2
             draw_text("EXIT", secret_exit.x + 5, secret_exit.y + 5, BLACK)
 
             if player.colliderect(secret_exit) or keys[pygame.K_ESCAPE]:
                 area = "town2"
                 player_size = 9
-                player_x = 400
-                player_y = 370
+                if lever_house:
+                    player_x = 215
+                    player_y = 285
+                else:
+                    player_x = 400
+                    player_y = 370
+                lever_house = False
+                lever_message = False
+                lever_word = ""
 
         # ---------------- PALET TOWN ----------------
 
@@ -749,8 +856,6 @@ while running:
                 pygame.Rect(245, 260, 355, 140),  # Bottom-right water & island
                 pygame.Rect(245, 198, 225, 12),   # White fence below lab
             ]
-
-            screen.blit(town_background, (0, 0))
 
             # Check door transitions
             player_rect = pygame.Rect(player_x, player_y, player_size, player_size)
@@ -799,6 +904,7 @@ while running:
 
             draw_text("route 1", 220, 10)
 
+       
         # ---------------- POKEMON LAB ----------------
 
         elif area == "lab":
@@ -892,8 +998,15 @@ while running:
         # Draw player
         pygame.draw.rect(screen, RED, player)
 
+        if area == "secret" and lever_house and lever_message:
+            pygame.draw.rect(screen, BLACK, (10, 265, 580, 125))
+            pygame.draw.rect(screen, WHITE, (10, 265, 580, 125), 3)
+            draw_text("@!@@!????!@@ he is free,", 25, 280, WHITE)
+            draw_text("claim him, claim us@@!!??!??!!@@@", 25, 315, WHITE)
+            draw_text("Press SPACE", 25, 350, WHITE)
+
         if world_timer > 0:
-            draw_text(world_msg, 10, 60)
+            draw_text(world_msg, 15, 290)
 
         # Caught Pokemon message
         if catch_timer > 0:
@@ -903,6 +1016,16 @@ while running:
                 40,
                 50)
 
+        if world_timer > 0 and world_msg:
+            pygame.draw.rect(screen, WHITE, (10, 360, 420, 32))
+            pygame.draw.rect(screen, BLACK, (10, 360, 420, 32), 2)
+            draw_text(world_msg, 18, 365, BLACK)
+    
+        if teleport_mode:
+            pygame.draw.rect(screen, WHITE, (80, 160, 440, 80))
+            pygame.draw.rect(screen, BLACK, (80, 160, 440, 80), 3)
+            draw_text("Teleport to (Enter / Esc):", 95, 172, BLACK)
+            draw_text(teleport_input + "_", 95, 205, BLUE)
     # Update display
     pygame.display.flip()
 

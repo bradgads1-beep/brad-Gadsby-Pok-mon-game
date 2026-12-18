@@ -41,7 +41,7 @@ secret_exit = pygame.Rect(270, 355, 60, 35)       # Exit back to town 2
 world_msg = ""
 world_timer = 0
 wild_pokemon = "brimachu"
-
+yoyoyoyo = 0
 LOCATIONS = {
     "bedroom": ("bedroom", 440, 310, 25),
     "town": ("town", 200, 160, 9),
@@ -193,7 +193,7 @@ player_x = 440
 player_y = 310
 player_size = 25
 speed = 1.5
-
+yoyoyoyo = 1
 # Start inside bedroom
 area = "bedroom"
 
